@@ -69,7 +69,7 @@ Because embedded frontends run inside an iFrame, browser restrictions can make c
 
 To solve this, you can use `@mittwald/ext-bridge` to securely share a session token between mStudio, your frontend, and your backend — keeping the session intact. Your backend can then verify the session token to authenticate requests.
 
-Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or `projectId`. See (`getConfig()`)[#getconfig--useconfig-react]
+Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or `projectId`. See [`getConfig()`](#getconfig--useconfig-react)
 
 
 
