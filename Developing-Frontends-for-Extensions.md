@@ -19,8 +19,9 @@ External frontends operate independently from mStudio by calling an external ser
 ### Benefits of Embedded Frontends
 
 - Provides a consistent and user-friendly interface by reusing mStudio’s UI components.
-- Leverages predefined "attachment points" (called "Frontend Fragments") to integrate your extension into the mStudio interface.
+- Leverages predefined "attachment points" (called "[Frontend Fragments](#available-frontend-fragments)") to integrate your extension into the mStudio interface.
 - Creates a seamless experience for users without switching between different systems.
+
 
 
 ## Building a New Extension with Frontend Fragments
@@ -29,13 +30,14 @@ Follow these steps to build an extension that uses Frontend Fragments:
 
 ### 1. Select and Configure a Fragment
 
-- **Pick a fragment** from the list of available integration points, such as the project menu or a customer detail view.
-- Set up the selected fragment according to the [Storing Frontend Fragments in Your Extension](#storing-frontend-fragments-in-your-extension) guide.
+- **Pick a fragment** from the list of [available integration points](#available-frontend-fragments), such as the project menu or a customer detail view.
+- Set up the selected fragment according to the guide: [Storing Frontend Fragments in Your Extension](#storing-frontend-fragments-in-your-extension).
 
 ### 2. Set Up Local Development
 
 - During development, you can point your fragment’s URL to `http://localhost:3000`.  
 This lets you build and test your extension locally before deploying it live.
+- You can also create a hidden copy of your extension for local development.
 - A more streamlined development environment for Frontend Fragments is coming soon to make the process even easier.
 
 ### 3. Build Your Frontend
@@ -61,11 +63,15 @@ Having a backend gives you full flexibility to define server-side processes, man
 
 
 
-## Session Handling with Ext Bridge
+## Session Handling and Configuration Values via Ext Bridge
 
 Because embedded frontends run inside an iFrame, browser restrictions can make cookie handling difficult.
 
 To solve this, you can use `@mittwald/ext-bridge` to securely share a session token between mStudio, your frontend, and your backend — keeping the session intact. Your backend can then verify the session token to authenticate requests.
+
+Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or `projectId`. See (`getConfig()`)[#getconfig--useconfig-react]
+
+
 
 ### Installation
 
@@ -73,7 +79,9 @@ To solve this, you can use `@mittwald/ext-bridge` to securely share a session to
 npm add @mittwald/ext-bridge
 ```
 
-### How It Works
+
+
+### How Session Handling Works
 
 1. Your frontend creates a session token before every backend request.  
    **Note**: Session tokens expire quickly — generate a fresh token for _each_ request.
@@ -92,6 +100,8 @@ Use `getSessionToken()` to generate a session token.
 **Important:**
 
 - Server-Side Rendering (SSR) is not supported — the function must be called client-side.
+- The method is available **only after** the `<RemoteRoot>` component has been rendered.
+- Therefore, do not call the method during initial rendering (e.g., inside `useEffect`), but only right before a backend request.
 
 Example:
 
@@ -100,6 +110,7 @@ import { getSessionToken } from "@mittwald/ext-bridge/browser";
 
 const token = await getSessionToken();
 ```
+
 
 
 #### Example: Axios Interceptors
@@ -119,9 +130,58 @@ axios.interceptors.request.use(async (request) => {
 ```
 
 
+
+#### `getConfig()` / `useConfig()` (React)
+
+Through these methods, you can access parameters useful for your frontend implementation.
+
+The return type of `getConfig()` is:
+
+```typescript
+type ExtBridgeConfig = {
+  // basic config
+  sessionId: string;
+  userId: string;
+  extensionId: string;
+  extensionInstanceId: string;
+  // path parameters of the mStudio
+  appInstallationId?: string;
+  projectId?: string;
+  customerId?: string;
+};
+```
+
+If you are using React, you can use the `useConfig()` hook.
+
+
+
 ### Backend Implementation
 
+#### `verify()`
+
+Use the `verify()` method to validate a session token.  
+If successful, it confirms that the request was made by a logged-in user from mStudio; otherwise, an error is thrown.
+
+
+#### Session Token Payload
+
+The `verify()` method returns a verified and decoded session token with the following structure:
+
+```typescript
+type SessionTokenPayload = {
+  sessionId: string;
+  userId: string;
+  extensionId: string;
+  extensionInstanceId: string;
+  contextId: string;
+  context: "project" | "organization";
+  scopes: string[];
+};
+```
+
 #### Example: Express Middleware
+
+Example of an Express middleware that verifies the session token and attaches the payload to the request object:
 
 ```javascript
 import { verify } from "@mittwald/ext-bridge";
@@ -139,34 +199,42 @@ app.use((req, res, next) => {
 });
 ```
 
+#### Getting an Access Token to Access the mittwald API
 
-### Token Structure
+You can also use the session token to get an access token to communicate with the mittwald API. This operation is secured by your global _extension secret_. You can create one by using the API route `https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extensionId}/extension-instances/{extensionInstanceId}/secret` as [documented here](https://developer.mittwald.de/docs/v2/reference/marketplace/contributor-rotate-secret-for-extension-instance/). If you got the extension secret make it securely accessible by your backend.
 
-Session tokens include the following payload:
+**Note**: Do not cache nor store access token – always get a new one.
 
-```javascript
-type SessionTokenPayload = {
-  sessionId: string;
-  userId: string;
-  extensionId: string;
-  extensionInstanceId: string;
-  contextId: string;
-  context: "project" | "organization";
-  scopes: string[];
-};
+Now you can use the `getAccessToken` method as follows:
+
+```typescript
+import { getAccessToken } from "@mittwald/ext-bridge/node";
+
+const accessToken = await getAccessToken(
+  sessionTokenFromRequest, // the raw session token
+  process.env.MY_EXT_SECRET,
+);
+
+const projectsResponse = await fetch("https://api.mittwald.de/v2/projects", {
+  headers: {
+    Authorization: `Bearer ${accessToken}`,
+  },
+});
+
+
 ```
 
+## Available Frontend Fragments
 
-## 🧩 Available Frontend Fragments
-
-| Fragment Path                                    | Description                          | Additional Properties |
-| ------------------------------------------------ | ------------------------------------ | ---------------------- |
-| `/projects/project/menu/section/extensions/item` | Menu entry in the project overview   | `projectId`            |
-| `/projects/project/apps/detail/menu-top/item`    | Tab in an app's detail view          | `projectId`, `appId`   |
+| Fragment Path                                      | Description                          | Additional Properties |
+| -------------------------------------------------- | ------------------------------------ | ---------------------- |
+| `/projects/project/menu/section/extensions/item`   | Menu entry in the project overview   | `projectId`            |
+| `/projects/project/apps/detail/menu-top/item`      | Tab in an app's detail view          | `projectId`, `appId`   |
 | `/customers/customer/menu/section/extensions/item` | Menu entry in an organization        | `customerId`           |
 
 
-## 🧷 Storing Frontend Fragments in Your Extension
+
+## Storing Frontend Fragments in Your Extension
 
 To register your frontend fragments, call the API:
 
