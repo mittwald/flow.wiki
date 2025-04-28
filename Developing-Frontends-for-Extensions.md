@@ -16,13 +16,13 @@ External frontends operate independently from mStudio by calling an external ser
 - **Technology and design**: You build using the same UI components as mStudio, creating a seamless user experience.
 - **When to use it**: Best suited when you want tight integration into mStudio while maintaining a consistent look and feel.
 
+Mehr Details zu dieser Variante findest du im Abschnitt [Benefits of Embedded Frontends](#benefits-of-embedded-frontends).
+
 ### Benefits of Embedded Frontends
 
 - Provides a consistent and user-friendly interface by reusing mStudio’s UI components.
 - Leverages predefined "attachment points" (called "[Frontend Fragments](#available-frontend-fragments)") to integrate your extension into the mStudio interface.
 - Creates a seamless experience for users without switching between different systems.
-
-
 
 ## Building a New Extension with Frontend Fragments
 
@@ -35,19 +35,82 @@ Follow these steps to build an extension that uses Frontend Fragments:
 
 ### 2. Set Up Local Development
 
-- During development, you can point your fragment’s URL to `http://localhost:3000`.  
-This lets you build and test your extension locally before deploying it live.
+- During development, you can point your fragment’s URL to `http://localhost:3000`.
+  This lets you build and test your extension locally before deploying it live.
 - You can also create a hidden copy of your extension for local development.
 - A more streamlined development environment for Frontend Fragments is coming soon to make the process even easier.
 
 ### 3. Build Your Frontend
 
 - Use `@mittwald/flow-remote-react-components` to develop your frontend.
-- For full documentation, visit: [https://mittwald.github.io/flow/](https://mittwald.github.io/flow/).
+- See the next section for details
 
-> **Note**: A detailed guide on known limitations and caveats when using Remote Components will be published soon. It will include important tips and best practices.
+## Build Your Embedded Frontend
 
+### Introduction and Notes
 
+Embedded frontends use a **remote architecture** that mirrors web components rendered inside an iFrame as React components into mStudio. Therefore, development cannot (yet) happen entirely locally — you must use an mStudio instance with an installed extension as the entry point.
+
+Currently, it is recommended to build your frontend with **React**, because ready-to-use remote components for Flow are available ([Flow Components Documentation](https://mittwald.github.io/flow/03-components/actions/action-group)). You are free to choose any framework you like, such as **Vite**, **Next.js**, or others.
+
+Your frontend should be running on `http://localhost:3000`, and an appropriate frontend fragment should be configured ([see Setting up Fragments](#select-and-configure-a-fragment)).
+
+### Hello World Example
+
+First, install Flow Remote Components:
+
+```sh
+npm install @mittwald/flow-remote-react-components
+```
+
+Example React component:
+
+```javascript
+import {
+  Alert,
+  CodeBlock,
+  Content,
+  Heading,
+} from "@mittwald/flow-remote-react-components";
+import RemoteRoot from "@mittwald/flow-remote-react-components/RemoteRoot";
+import { useConfig } from "@mittwald/ext-bridge/react";
+
+function SessionInfo() {
+  const config = useConfig();
+  return <InlineCode>{config.sessionId}</InlineCode>;
+}
+
+export default function Demo() {
+  return (
+    <RemoteRoot>
+      <Alert>
+        <Heading>Hello World!</Heading>
+        <Content>
+          This is my first extension: <SessionInfo />
+        </Content>
+      </Alert>
+    </RemoteRoot>
+  );
+}
+```
+
+### Ingredients used in the Example
+
+#### `<RemoteRoot>`
+This component is the root of your extension. React components placed under `<RemoteRoot>` are synchronized into the Fragment in mStudio. It should only appear once in your app. When the `<RemoteComponent>` is mounted, you have access to the Ext Bridge.
+
+#### Flow Remote Components
+It is important to use the remote version of Flow components. Instead of `@mittwald/flow-react-components`, you must import from `@mittwald/flow-remote-react-components`. 
+
+You can find a full documentation of available components [here](https://mittwald.github.io/flow/03-components/actions/action-group).
+
+#### `useConfig()`
+
+Components below the `<RemoteRoot>` do have access to the Ext Bridge configuration by using the `useConfig()` hook. The config holds some relevant information, like the `userId`, `projectId` or `sessionId`.
+
+### Test your extension
+
+In order to test if the integration is working correctly, you should first start your dev server. Then install the extension via the mStudio and navigate to the extension page by clicking the menu item of the project or customer main navigation on the left. You should new see the "Hello World" example.
 
 ## Connecting Your Own Backend
 
@@ -61,7 +124,7 @@ Adding your own backend makes sense if you:
 
 Having a backend gives you full flexibility to define server-side processes, manage sessions, or build complex business logic.
 
-
+Weitere Details dazu, wie du eine sichere Kommunikation zwischen Frontend und Backend umsetzt, findest du im Abschnitt [Session Handling and Configuration Values via Ext Bridge](#session-handling-and-configuration-values-via-ext-bridge).
 
 ## Session Handling and Configuration Values via Ext Bridge
 
@@ -69,9 +132,7 @@ Because embedded frontends run inside an iFrame, browser restrictions can make c
 
 To solve this, you can use `@mittwald/ext-bridge` to securely share a session token between mStudio, your frontend, and your backend — keeping the session intact. Your backend can then verify the session token to authenticate requests.
 
-Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or `projectId`. See [`getConfig()`](#getconfig--useconfig-react)
-
-
+Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or `projectId`. See [`getConfig()`](#getconfig--useconfig-react).
 
 ### Installation
 
@@ -79,15 +140,25 @@ Additionally, the Ext Bridge allows you to retrieve parameters like `userId` or 
 npm add @mittwald/ext-bridge
 ```
 
-
-
 ### How Session Handling Works
 
-1. Your frontend creates a session token before every backend request.  
-   **Note**: Session tokens expire quickly — generate a fresh token for _each_ request.
+1. Your frontend creates a session token before every backend request.
+   **Note**: Session tokens expire quickly — generate a fresh token for *each* request.
 2. Your backend verifies the token.
 3. Your backend (optionally) uses information like `userId` for authentication.
 4. (Optional) Your backend creates an access token to interact with the [mittwald API](https://developer.mittwald.de/de/docs/v2/reference/).
+
+### Difference Between Session Token and Access Token
+
+- A **Session Token** is generated by your frontend using `@mittwald/ext-bridge`.  
+  It is short-lived and used to authenticate communication between your frontend and your own backend.  
+  The session token proves that a request originates from a logged-in user inside mStudio.
+
+- An **Access Token**, on the other hand, is generated server-side by your backend.  
+  It uses the session token and your extension’s secret to create a token that allows access to the [mittwald API](https://developer.mittwald.de/de/docs/v2/reference/).  
+  Access tokens are needed when your backend wants to fetch or modify project, customer, or other data directly from mittwald services.
+
+**Important:** Always create a fresh access token on demand. Never cache or reuse access tokens.
 
 
 
@@ -111,8 +182,6 @@ import { getSessionToken } from "@mittwald/ext-bridge/browser";
 const token = await getSessionToken();
 ```
 
-
-
 #### Example: Axios Interceptors
 
 Since tokens are short-lived, it’s recommended to use an HTTP client middleware or interceptor to attach a fresh token to each request automatically.
@@ -129,20 +198,16 @@ axios.interceptors.request.use(async (request) => {
 });
 ```
 
-
-
 #### `getConfig()` / `useConfig()` (React)
 
 Through these methods, you can access parameters useful for your frontend implementation. The return type is:
 
 ```typescript
 type ExtBridgeConfig = {
-  // basic config
   sessionId: string;
   userId: string;
   extensionId: string;
   extensionInstanceId: string;
-  // path parameters of the mStudio
   appInstallationId?: string;
   projectId?: string;
   customerId?: string;
@@ -151,14 +216,13 @@ type ExtBridgeConfig = {
 
 If you are using React, you can use the `useConfig()` hook.
 
-
-
 ### Backend Implementation
 
 #### `verify()`
 
 Use the `verify()` method to validate a session token. If successful, it confirms that the request was made by a logged-in user from mStudio; otherwise, an error is thrown.
 
+**Important:** Always create a fresh access token on demand. Never cache or reuse access tokens.
 
 #### Session Token Payload
 
@@ -200,7 +264,7 @@ app.use((req, res, next) => {
 
 You can also use the session token to get an access token to communicate with the mittwald API.
 
-This operation is secured by your global _extension secret_. You can create one by using the API route `https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extensionId}/extension-instances/{extensionInstanceId}/secret` as [documented here](https://developer.mittwald.de/docs/v2/reference/marketplace/contributor-rotate-secret-for-extension-instance/). If you got the extension secret make it securely accessible by your backend.
+This operation is secured by your global *extension secret*. You can create one by using the API route `https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extensionId}/extension-instances/{extensionInstanceId}/secret` as [documented here](https://developer.mittwald.de/docs/v2/reference/marketplace/contributor-rotate-secret-for-extension-instance/). If you got the extension secret make it securely accessible by your backend.
 
 **Note**: Do not cache nor store access token – always get a new one.
 
@@ -210,7 +274,7 @@ Now you can use the `getAccessToken` method as follows:
 import { getAccessToken } from "@mittwald/ext-bridge/node";
 
 const accessToken = await getAccessToken(
-  sessionTokenFromRequest, // the raw session token
+  sessionTokenFromRequest,
   process.env.MY_EXT_SECRET,
 );
 
@@ -219,19 +283,17 @@ const projectsResponse = await fetch("https://api.mittwald.de/v2/projects", {
     Authorization: `Bearer ${accessToken}`,
   },
 });
-
-
 ```
 
 ## Available Frontend Fragments
 
-| Fragment Path                                      | Description                          | Additional Properties |
-| -------------------------------------------------- | ------------------------------------ | ---------------------- |
-| `/projects/project/menu/section/extensions/item`   | Menu entry in the project overview   | `projectId`            |
-| `/projects/project/apps/detail/menu-top/item`      | Tab in an app's detail view          | `projectId`, `appId`   |
-| `/customers/customer/menu/section/extensions/item` | Menu entry in an organization        | `customerId`           |
+| Fragment Path                                      | Description                        | Additional Properties |
+| -------------------------------------------------- | ---------------------------------- | --------------------- |
+| `/projects/project/menu/section/extensions/item`   | Menu entry in the project overview | `projectId`           |
+| `/projects/project/apps/detail/menu-top/item`      | Tab in an app's detail view        | `projectId`, `appId`  |
+| `/customers/customer/menu/section/extensions/item` | Menu entry in an organization      | `customerId`          |
 
-
+Die Verwendung dieser Fragments wird detailliert im Abschnitt [Building a New Extension with Frontend Fragments](#building-a-new-extension-with-frontend-fragments) beschrieben.
 
 ## Storing Frontend Fragments in Your Extension
 
@@ -254,3 +316,4 @@ PATCH https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extens
   }
 }
 ```
+
