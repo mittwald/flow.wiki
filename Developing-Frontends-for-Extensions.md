@@ -134,7 +134,7 @@ The following props will not be applied in the mStudio view and therefore it is 
 - `className`
 - `style`
 
-#### Event data
+#### Event Data
 
 Most of the event data will be accessible by your event handlers, as you would expect when developing with local React. There are some edge cases where the event data may be incomplete. This is because events will be first serialized and then "transported back" to your extension. This is especially limits the use of native browser APIs. If you need support here, please file an issue.
 
