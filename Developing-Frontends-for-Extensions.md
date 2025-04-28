@@ -133,9 +133,7 @@ axios.interceptors.request.use(async (request) => {
 
 #### `getConfig()` / `useConfig()` (React)
 
-Through these methods, you can access parameters useful for your frontend implementation.
-
-The return type of `getConfig()` is:
+Through these methods, you can access parameters useful for your frontend implementation. The return type is:
 
 ```typescript
 type ExtBridgeConfig = {
