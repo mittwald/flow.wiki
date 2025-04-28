@@ -127,9 +127,9 @@ You are limited to the components [offered by Flow](https://mittwald.github.io/f
 
 If you use other components you will see an error in the console, telling what component is not supported.
 
-#### Limited Props
+#### Limited Custom Styling
 
-The following props will not be applied in the mStudio view:
+The following props will not be applied in the mStudio view and therefore it is not possible, that you ship your own CSS nor styles. 
 
 - `className`
 - `style`
