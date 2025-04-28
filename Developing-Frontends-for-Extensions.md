@@ -45,7 +45,7 @@ Follow these steps to build an extension that uses Frontend Fragments:
 - Use `@mittwald/flow-remote-react-components` to develop your frontend.
 - See the next section for details
 
-## Build Your Embedded Frontend
+## Build your Frontend with Flow
 
 ### Introduction and Notes
 
@@ -111,6 +111,32 @@ Components below the `<RemoteRoot>` do have access to the Ext Bridge configurati
 ### Test your extension
 
 In order to test if the integration is working correctly, you should first start your dev server. Then install the extension via the mStudio and navigate to the extension page by clicking the menu item of the project or customer main navigation on the left. You should new see the "Hello World" example.
+
+### Caveats using Flow Remote Components
+
+There are some limitations, you should know when developing with remote components.
+
+#### Limited Components
+
+You are limited to the components [offered by Flow](https://mittwald.github.io/flow) and some other components like:
+
+- `<ul>`
+- `<ol>`
+- `<li>`
+- `<strong>`
+
+If you use other components you will see an error in the console, telling what component is not supported.
+
+#### Limited Props
+
+The following props will not be applied in the mStudio view:
+
+- `className`
+- `style`
+
+#### Event data
+
+Most of the event data will be accessible by your event handlers, as you would expect when developing with local React. There are some edge cases where the event data may be incomplete. This is because events will be first serialized and then "transported back" to your extension. This is especially limits the use of native browser APIs. If you need support here, please file an issue.
 
 ## Connecting Your Own Backend
 
