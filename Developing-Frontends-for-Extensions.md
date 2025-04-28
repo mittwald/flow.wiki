@@ -102,7 +102,7 @@ This component is the root of your extension. React components placed under `<Re
 #### Flow Remote Components
 It is important to use the remote version of Flow components. Instead of `@mittwald/flow-react-components`, you must import from `@mittwald/flow-remote-react-components`. 
 
-You can find a full documentation of available components [here](https://mittwald.github.io/flow/03-components/actions/action-group).
+You can find a full documentation of available components [here](https://mittwald.github.io/flow).
 
 #### `useConfig()`
 
@@ -110,7 +110,7 @@ Components below the `<RemoteRoot>` do have access to the Ext Bridge configurati
 
 ### Test your extension
 
-In order to test if the integration is working correctly, you should first start your dev server. Then install the extension via the mStudio and navigate to the extension page by clicking the menu item of the project or customer main navigation on the left. You should new see the "Hello World" example.
+In order to test if the integration is working correctly, you should first start your dev server. Then install the extension via the mStudio and navigate to the extension page by clicking the menu item of the project or customer main navigation on the left. You should now see the "Hello World" example 🎉
 
 ### Caveats using Flow Remote Components
 
@@ -129,7 +129,7 @@ If you use other components you will see an error in the console, telling what c
 
 #### Limited Custom Styling
 
-The following props will not be applied in the mStudio view and therefore it is not possible, that you ship your own CSS nor styles. 
+The following props will not be applied in the mStudio view. Therefore it is not possible, to ship your own CSS or styles. 
 
 - `className`
 - `style`
