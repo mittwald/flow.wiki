@@ -157,8 +157,7 @@ If you are using React, you can use the `useConfig()` hook.
 
 #### `verify()`
 
-Use the `verify()` method to validate a session token.  
-If successful, it confirms that the request was made by a logged-in user from mStudio; otherwise, an error is thrown.
+Use the `verify()` method to validate a session token. If successful, it confirms that the request was made by a logged-in user from mStudio; otherwise, an error is thrown.
 
 
 #### Session Token Payload
@@ -199,7 +198,9 @@ app.use((req, res, next) => {
 
 #### Getting an Access Token to Access the mittwald API
 
-You can also use the session token to get an access token to communicate with the mittwald API. This operation is secured by your global _extension secret_. You can create one by using the API route `https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extensionId}/extension-instances/{extensionInstanceId}/secret` as [documented here](https://developer.mittwald.de/docs/v2/reference/marketplace/contributor-rotate-secret-for-extension-instance/). If you got the extension secret make it securely accessible by your backend.
+You can also use the session token to get an access token to communicate with the mittwald API.
+
+This operation is secured by your global _extension secret_. You can create one by using the API route `https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extensionId}/extension-instances/{extensionInstanceId}/secret` as [documented here](https://developer.mittwald.de/docs/v2/reference/marketplace/contributor-rotate-secret-for-extension-instance/). If you got the extension secret make it securely accessible by your backend.
 
 **Note**: Do not cache nor store access token – always get a new one.
 
