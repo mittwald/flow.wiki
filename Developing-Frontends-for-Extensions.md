@@ -319,7 +319,7 @@ const projectsResponse = await fetch("https://api.mittwald.de/v2/projects", {
 | `/projects/project/apps/detail/menu-top/item`      | Tab in an app's detail view        | `projectId`, `appId`  |
 | `/customers/customer/menu/section/extensions/item` | Menu entry in an organization      | `customerId`          |
 
-Die Verwendung dieser Fragments wird detailliert im Abschnitt [Building a New Extension with Frontend Fragments](#building-a-new-extension-with-frontend-fragments) beschrieben.
+See the section [Building a New Extension with Frontend Fragments](#building-a-new-extension-with-frontend-fragments) for how to use these fragments in your extension.
 
 ## Storing Frontend Fragments in Your Extension
 
@@ -343,3 +343,4 @@ PATCH https://api.mittwald.de/v2/contributors/{contributorId}/extensions/{extens
 }
 ```
 
+Under `additionalProperties` you can define a custom icon and a translated title. Please note that the title must be **an escaped valid JSON string** with object format `{ [lang: string]: string }´.
