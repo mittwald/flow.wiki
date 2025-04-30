@@ -126,8 +126,9 @@ export default function Demo() {
 
 This component is the root of your extension. React components placed under
 `<RemoteRoot>` are synchronized into the Fragment in mStudio. It should only
-appear once in your app. When the `<RemoteComponent>` is mounted, you have
-access to the Ext Bridge.
+appear once in your app and the components you may use are limited. See the
+caveats about [Limited Components](#limited-components). When the
+`<RemoteComponent>` is mounted, you have access to the Ext Bridge.
 
 #### Flow Remote Components
 
@@ -158,14 +159,17 @@ components.
 
 #### Limited Components
 
-You are limited to the components
-[offered by Flow](https://mittwald.github.io/flow) and some other components
-like:
+Under the `<RemoteRoot>` component it is only allowed to render the following
+components: components except:
 
+- [Flow Components](https://mittwald.github.io/flow)
 - `<ul>`
 - `<ol>`
 - `<li>`
 - `<strong>`
+
+You can also build up your own components, but finally they must use the
+components listed above.
 
 If you use other components you will see an error in the console, telling what
 component is not supported.
