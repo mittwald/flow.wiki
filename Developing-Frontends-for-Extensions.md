@@ -190,6 +190,10 @@ event data may be incomplete. This is because events will be first serialized
 and then "transported back" to your extension. This is especially limits the use
 of native browser APIs. If you need support here, please file an issue.
 
+### Customize the mStudio page header for your extension
+
+If you need to customize the mStudio page header (title, breadcrumb, actions), you can use the [`@mittwald/mstudio-ext-react-components`](https://www.npmjs.com/package/@mittwald/mstudio-ext-react-components) package.
+
 ## Connecting Your Own Backend
 
 ### When Do You Need a Backend?
@@ -385,7 +389,7 @@ import { getAccessToken } from "@mittwald/ext-bridge/node";
 
 const accessToken = await getAccessToken(
   sessionTokenFromRequest,
-  process.env.MY_EXT_SECRET,
+  process.env.MY_EXT_SECRET
 );
 
 const projectsResponse = await fetch("https://api.mittwald.de/v2/projects", {
