@@ -1,3 +1,7 @@
+# Warning
+
+This documentation is no longer up to date and won't be maintained anymore. For an up to date version, please see [our Developer Portal](https://developer.mittwald.de/docs/v2/contribution/overview/concepts/frontend-development/).
+
 ## Frontend Variants in mStudio
 
 In mStudio, there are two main ways to implement a frontend for your extensions:
